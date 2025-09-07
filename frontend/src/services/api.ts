@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Product, ProductCreate, ProductUpdate } from '../types/Product';
+import { Product, ProductCreate, ProductUpdate, CartItem, CartItemCreate } from '../types/Product';
 
 const API_BASE_URL = 'http://localhost:8000';
 
@@ -38,5 +38,30 @@ export const productService = {
   // Delete a product
   deleteProduct: async (id: number): Promise<void> => {
     await api.delete(`/products/${id}`);
+  },
+};
+
+export const cartService = {
+  // Add item to cart
+  addToCart: async (cartItem: CartItemCreate): Promise<CartItem> => {
+    const response = await api.post('/cart/', cartItem);
+    return response.data;
+  },
+
+  // Get all cart items
+  getCartItems: async (): Promise<CartItem[]> => {
+    const response = await api.get('/cart/');
+    return response.data;
+  },
+
+  // Remove item from cart
+  removeFromCart: async (cartItemId: number): Promise<void> => {
+    await api.delete(`/cart/${cartItemId}`);
+  },
+
+  // Update cart item quantity
+  updateCartItemQuantity: async (cartItemId: number, quantity: number): Promise<CartItem> => {
+    const response = await api.put(`/cart/${cartItemId}?quantity=${quantity}`);
+    return response.data;
   },
 };

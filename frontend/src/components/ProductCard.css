@@ -10,6 +10,12 @@
 	max-width: 264px;
 }
 
+.product-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+}
+
 .product-card-header h4 {
 	margin: 0;
 	font-family: Inter, sans-serif;
@@ -17,6 +23,7 @@
 	font-size: 13.2px;
 	line-height: 1.06;
 	color: #0a0a0a;
+	flex: 1;
 }
 
 .product-card-content {
@@ -97,6 +104,27 @@
 	height: 28px;
 	justify-content: center;
 	padding: 0;
+}
+
+.btn-add-to-cart {
+	background: #28a745;
+	color: #ffffff;
+	width: 32px;
+	height: 32px;
+	justify-content: center;
+	padding: 0;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.btn-add-to-cart:disabled {
+	background: #6c757d;
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.btn-add-to-cart:disabled:hover {
+	opacity: 0.6;
 }
 
 .btn-delete span {
