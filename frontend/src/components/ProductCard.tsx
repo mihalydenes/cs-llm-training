@@ -7,13 +7,31 @@ interface ProductCardProps {
   onView: (product: Product) => void;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onView, onEdit, onDelete }) => {
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  onView,
+  onEdit,
+  onDelete,
+  onAddToCart
+}) => {
   return (
     <div className="product-card">
       <div className="product-card-header">
         <h4>{product.name}</h4>
+        <button
+          className="btn btn-add-to-cart"
+          onClick={() => onAddToCart(product)}
+          disabled={product.stock === 0}
+          title={product.stock === 0 ? "Out of stock" : "Add to cart"}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
       </div>
 
       <div className="product-card-content">

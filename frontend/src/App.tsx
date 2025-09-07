@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Modal from 'react-modal';
-import { Product, ProductCreate, ProductUpdate } from './types/Product';
-import { productService } from './services/api';
+import { Product, ProductCreate, ProductUpdate, CartItem } from './types/Product';
+import { productService, cartService } from './services/api';
 import ProductCard from './components/ProductCard';
 import AddProductModal from './components/AddProductModal';
 import EditProductModal from './components/EditProductModal';
 import ProductDetailsModal from './components/ProductDetailsModal';
 import DeleteConfirmModal from './components/DeleteConfirmModal';
+import Cart from './components/Cart';
 import './App.css';
 
 // Set the app element for react-modal
@@ -14,6 +15,7 @@ Modal.setAppElement('#root');
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -25,9 +27,10 @@ function App() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  // Fetch products on component mount
+  // Fetch products and cart items on component mount
   useEffect(() => {
     fetchProducts();
+    fetchCartItems();
   }, []);
 
   const fetchProducts = async () => {
@@ -41,6 +44,15 @@ function App() {
       console.error('Error fetching products:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchCartItems = async () => {
+    try {
+      const data = await cartService.getCartItems();
+      setCartItems(data);
+    } catch (err) {
+      console.error('Error fetching cart items:', err);
     }
   };
 
@@ -81,6 +93,40 @@ function App() {
     } catch (err) {
       setError('Failed to delete product. Please try again.');
       console.error('Error deleting product:', err);
+    }
+  };
+
+  // Cart-related handlers
+  const handleAddToCart = async (product: Product) => {
+    try {
+      await cartService.addToCart({ product_id: product.id, quantity: 1 });
+      await fetchCartItems(); // Refresh cart items
+      setError(null);
+    } catch (err) {
+      setError('Failed to add item to cart. Please try again.');
+      console.error('Error adding to cart:', err);
+    }
+  };
+
+  const handleRemoveFromCart = async (cartItemId: number) => {
+    try {
+      await cartService.removeFromCart(cartItemId);
+      await fetchCartItems(); // Refresh cart items
+      setError(null);
+    } catch (err) {
+      setError('Failed to remove item from cart. Please try again.');
+      console.error('Error removing from cart:', err);
+    }
+  };
+
+  const handleUpdateCartQuantity = async (cartItemId: number, quantity: number) => {
+    try {
+      await cartService.updateCartItemQuantity(cartItemId, quantity);
+      await fetchCartItems(); // Refresh cart items
+      setError(null);
+    } catch (err) {
+      setError('Failed to update cart quantity. Please try again.');
+      console.error('Error updating cart quantity:', err);
     }
   };
 
@@ -161,6 +207,7 @@ function App() {
                   onView={openViewModal}
                   onEdit={openEditModal}
                   onDelete={openDeleteModal}
+                  onAddToCart={handleAddToCart}
                 />
               ))
             )}
@@ -202,6 +249,13 @@ function App() {
         }}
         onConfirm={handleDeleteProduct}
         product={selectedProduct}
+      />
+
+      {/* Cart Component */}
+      <Cart
+        cartItems={cartItems}
+        onRemoveItem={handleRemoveFromCart}
+        onUpdateQuantity={handleUpdateCartQuantity}
       />
     </div>
   );
